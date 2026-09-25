@@ -1,0 +1,10 @@
+.venv/
+venv/
+build/
+dist/
+installer_output/
+__pycache__/
+*.pyc
+*.pyo
+*.spec
+third_party_source_cache/

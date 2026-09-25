@@ -1,0 +1,7 @@
+Quick PDF Edit by HTCONG — Independent Project Notice
+
+Quick PDF Edit by HTCONG is an independent personal project developed and maintained by HTCONG. It is not affiliated with, sponsored by, endorsed by, or developed on behalf of the author's employer or any other organization.
+
+Copyright © 2026 HTCONG.
+
+The software is provided as free and open-source software under GNU AGPL v3.0 only and without warranty.

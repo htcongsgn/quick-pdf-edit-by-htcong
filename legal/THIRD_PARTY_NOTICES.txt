@@ -1,0 +1,63 @@
+Quick PDF Edit by HTCONG — Third-Party Notices
+Version 2.9 Open Source Release
+
+This application is distributed under GNU Affero General Public License v3.0 only (AGPL-3.0-only).
+The application bundles or is built with third-party software. Copyright remains with the respective authors.
+
+RUNTIME / DISTRIBUTED COMPONENTS
+
+1) PyMuPDF / MuPDF — pinned release: PyMuPDF 1.28.2
+   License route used by this project: GNU Affero General Public License v3.0.
+   Upstream licensing: https://pymupdf.io/licensing
+   Source: https://github.com/pymupdf/PyMuPDF
+   IMPORTANT: this project intentionally uses the AGPL route, not an Artifex commercial license.
+
+2) PySide6 / Qt for Python — pinned release: 6.11.2
+   Upstream licensing: LGPLv3 / GPLv3 / Qt commercial license depending on component and use.
+   This release uses the open-source Qt for Python distribution.
+   License information: https://doc.qt.io/qtforpython-6/
+   Qt licensing: https://doc.qt.io/qt-6.8/licensing.html
+   PySide6 source package 6.11.2: https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.2-src/
+   Qt 6.11.2 source packages: https://www.qt.io/development/offline-installers
+
+3) Shiboken6 / PySide6 Essentials / PySide6 Addons — pinned release: 6.11.2
+   These are parts of the Qt for Python distribution. See the Qt licensing/source references above.
+
+4) fontTools — pinned release: 4.66.0
+   License: MIT.
+   Source: https://github.com/fonttools/fonttools
+
+5) Python runtime
+   The Windows executable produced by PyInstaller contains a Python runtime.
+   Python is distributed under the Python Software Foundation License and related historical licenses.
+   Source / license: https://www.python.org/downloads/source/
+   The build process collects the exact Python LICENSE file when available.
+
+BUILD / PACKAGING TOOLS
+
+6) PyInstaller — pinned release: 6.22.3
+   PyInstaller is used to build the Windows distribution. Its bootloader is included in the packaged application.
+   PyInstaller uses GPL licensing with a special exception permitting bundled applications to use the application's own license, subject to dependency licenses.
+   License: https://pyinstaller.org/en/stable/license.html
+   Source: https://github.com/pyinstaller/pyinstaller
+
+7) NSIS (Nullsoft Scriptable Install System)
+   NSIS is used only to create the Windows installer.
+   Its principal source is under the zlib/libpng license, with separate licenses for compression modules as documented upstream.
+   License: https://nsis.sourceforge.io/Docs/AppendixI.html
+   Source: https://github.com/NSIS-Dev/nsis
+
+NOT DISTRIBUTED BY THIS PROJECT
+
+- Microsoft Windows system fonts are not bundled by Quick PDF Edit. The application may use fonts already installed on the user's Windows system when matching PDF text.
+- No Adobe/Acrobat artwork or product icon is intentionally included. The application is independent and is not affiliated with Adobe.
+
+EXACT LICENSE COPIES
+
+The build process runs tools/collect_licenses.py after installing the pinned dependencies. It copies license / notice files found in the exact installed Python packages into legal/third_party_collected/ and includes that directory in the Windows release.
+
+CORRESPONDING SOURCE
+
+The public source-code location for this exact release is stored in SOURCE_CODE_URL.txt and is displayed from the application's About dialog. Before distributing a binary release, replace the placeholder in SOURCE_CODE_URL.txt with a public repository URL and publish/tag the exact source used to build the binary.
+
+For stronger long-term compliance, also preserve or mirror source archives for the exact third-party versions used by each public release. See THIRD_PARTY_SOURCE.md.

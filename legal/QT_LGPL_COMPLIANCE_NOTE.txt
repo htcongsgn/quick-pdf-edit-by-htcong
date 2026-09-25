@@ -1,0 +1,8 @@
+Qt / PySide6 redistribution note
+
+Quick PDF Edit by HTCONG uses the open-source Qt for Python (PySide6) distribution.
+The Windows release is deliberately packaged using PyInstaller ONEDIR inside an NSIS installer. Qt/PySide6 shared libraries remain as separate files in the installed application directory rather than being converted into a single opaque executable archive.
+
+The project does not impose contractual restrictions against reverse engineering for the purpose of debugging modifications to LGPL-covered library components. Users may replace compatible LGPL-covered shared libraries in the installed application directory, subject to technical compatibility.
+
+See LGPL-3.0.txt and THIRD_PARTY_NOTICES.txt for license/source information.
