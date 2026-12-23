@@ -1,5 +1,5 @@
 Quick PDF Edit by HTCONG — Third-Party Notices
-Version 2.9 Open Source Release
+Version 2.10 Open Source Release
 
 This application is distributed under GNU Affero General Public License v3.0 only (AGPL-3.0-only).
 The application bundles or is built with third-party software. Copyright remains with the respective authors.
@@ -28,7 +28,7 @@ RUNTIME / DISTRIBUTED COMPONENTS
    Source: https://github.com/fonttools/fonttools
 
 5) Python runtime
-   The Windows executable produced by PyInstaller contains a Python runtime.
+   The embedded build includes CPython 3.12.10 for Windows x64. The alternative PyInstaller build uses the local build environment.
    Python is distributed under the Python Software Foundation License and related historical licenses.
    Source / license: https://www.python.org/downloads/source/
    The build process collects the exact Python LICENSE file when available.
@@ -36,13 +36,13 @@ RUNTIME / DISTRIBUTED COMPONENTS
 BUILD / PACKAGING TOOLS
 
 6) PyInstaller — pinned release: 6.22.3
-   PyInstaller is used to build the Windows distribution. Its bootloader is included in the packaged application.
+   PyInstaller is used in the alternative ONEDIR build. Its bootloader is included in the packaged application.
    PyInstaller uses GPL licensing with a special exception permitting bundled applications to use the application's own license, subject to dependency licenses.
    License: https://pyinstaller.org/en/stable/license.html
    Source: https://github.com/pyinstaller/pyinstaller
 
 7) NSIS (Nullsoft Scriptable Install System)
-   NSIS is used only to create the Windows installer.
+   NSIS creates the Windows installer and the embedded build launcher.
    Its principal source is under the zlib/libpng license, with separate licenses for compression modules as documented upstream.
    License: https://nsis.sourceforge.io/Docs/AppendixI.html
    Source: https://github.com/NSIS-Dev/nsis
@@ -54,7 +54,7 @@ NOT DISTRIBUTED BY THIS PROJECT
 
 EXACT LICENSE COPIES
 
-The build process runs tools/collect_licenses.py after installing the pinned dependencies. It copies license / notice files found in the exact installed Python packages into legal/third_party_collected/ and includes that directory in the Windows release.
+The embedded builder includes licenses from the Python ZIP and selected wheels. The ONEDIR build runs tools/collect_licenses.py after installing the pinned dependencies. It copies license / notice files found in the exact installed Python packages into legal/third_party_collected/ and includes that directory in the Windows release.
 
 CORRESPONDING SOURCE
 

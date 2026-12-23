@@ -137,6 +137,13 @@ class EditOperation:
     original_line_rights: list[float] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class ImageOperation:
+    page_index: int
+    bbox: tuple[float, float, float, float]  # visible page coordinates in points
+    data: bytes = field(repr=False)
+
+
 class PdfEngine:
     """Core PDF logic for Quick PDF Edit by HTCONG.
 
@@ -149,8 +156,8 @@ class PdfEngine:
         self.original_bytes: Optional[bytes] = None
         self.path: Optional[Path] = None
         self.doc: Optional[pymupdf.Document] = None
-        self.operations: list[EditOperation] = []
-        self.redo_stack: list[EditOperation] = []
+        self.operations: list[EditOperation | ImageOperation] = []
+        self.redo_stack: list[EditOperation | ImageOperation] = []
         self._font_cache: dict[tuple[int, str], FontResource] = {}
 
     @property
@@ -625,19 +632,17 @@ class PdfEngine:
                     pass
 
     def open(self, filename: str):
-        self.close()
         p = Path(filename)
         data = p.read_bytes()
         doc = pymupdf.open(stream=data, filetype="pdf")
         if doc.page_count < 1:
             doc.close()
             raise ValueError("The PDF has no pages.")
-        if not any(page.get_text("text").strip() for page in doc):
+        if doc.needs_pass:
             doc.close()
-            raise ValueError(
-                "This PDF does not contain selectable text. "
-                "Quick PDF Edit by HTCONG only supports text-based PDFs."
-            )
+            raise ValueError("Password-protected PDFs are not supported.")
+        # Scanned pages can accept images even when text selection is unavailable.
+        self.close()
         self.original_bytes = data
         self.path = p
         self.doc = doc
@@ -1770,6 +1775,23 @@ class PdfEngine:
         )
 
     # ---------- Operations / history ----------
+    def commit_image(self, op: ImageOperation):
+        if not self.is_open or not 0 <= op.page_index < self.page_count:
+            raise ValueError("Select a PDF page first.")
+        # Replay on a separate document. A failed insert must preserve the
+        # current document, undo stack and redo stack.
+        updated = self.build_preview_document(None)
+        try:
+            self._apply_operation(updated, op, len(self.operations))
+        except Exception:
+            updated.close()
+            raise
+        self.close()
+        self.doc = updated
+        self.operations.append(op)
+        self.redo_stack.clear()
+        self._font_cache.clear()
+
     def commit(self, op: EditOperation):
         if op.mode == "paragraph":
             layout = self.analyze_paragraph_operation(op)
@@ -1838,8 +1860,24 @@ class PdfEngine:
 
         return self._base14_font(op.font.bold, op.font.italic, op.font.family)
 
-    def _apply_operation(self, doc: pymupdf.Document, op: EditOperation, op_index: int):
+    def _apply_operation(self, doc: pymupdf.Document, op: EditOperation | ImageOperation, op_index: int):
         page = doc[op.page_index]
+        if isinstance(op, ImageOperation):
+            frame = pymupdf.Rect(op.bbox)
+            if frame.is_empty or not (frame in page.rect):
+                raise ValueError("Keep the entire image within the page.")
+            rotation = page.rotation
+            target = frame * page.derotation_matrix
+            # Insert with a neutral page transform, including offset CropBoxes.
+            if rotation:
+                page.set_rotation(0)
+            try:
+                page.insert_image(target, stream=op.data, keep_proportion=False,
+                                  rotate=rotation, overlay=True)
+            finally:
+                if rotation:
+                    page.set_rotation(rotation)
+            return
         rect = pymupdf.Rect(op.bbox)
         # Text-only redaction with no forced white fill preserves colored / shaded
         # document backgrounds and table cells. Minimal padding reduces the chance
@@ -1957,5 +1995,8 @@ class PdfEngine:
         out = Path(filename)
         if out.suffix.lower() != ".pdf":
             out = out.with_suffix(".pdf")
+        if self.path and (out.resolve() == self.path.resolve() or
+                          (out.exists() and self.path.exists() and out.samefile(self.path))):
+            raise ValueError("Choose a different filename to preserve the original PDF.")
         self.doc.save(str(out), garbage=4, deflate=True, clean=True)
         return out

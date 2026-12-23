@@ -34,11 +34,12 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
 )
 
+from image_insert import FILTER, InsertImageDialog
 from pdf_engine import EditOperation, FindOccurrence, ParagraphRegion, PdfEngine, TextSpan
 
 
 APP_NAME = "Quick PDF Edit by HTCONG"
-APP_VERSION = "2.9"
+APP_VERSION = "2.10"
 DEFAULT_ZOOM = 1.70
 MIN_ZOOM = 0.60
 MAX_ZOOM = 4.00
@@ -1355,6 +1356,12 @@ class MainWindow(QMainWindow):
         self.act_save.triggered.connect(self.save_as)
         toolbar.addAction(self.act_save)
 
+        self.act_image = QAction("Insert Image", self)
+        self.act_image.setShortcut("Ctrl+I")
+        self.act_image.setToolTip("Insert an image on the current page (Ctrl+I)")
+        self.act_image.triggered.connect(self.insert_image)
+        toolbar.addAction(self.act_image)
+
         self.act_find_replace = QAction("Find & Replace", self)
         self.act_find_replace.setShortcut("Ctrl+F")
         self.act_find_replace.triggered.connect(self.open_find_replace_dialog)
@@ -1455,7 +1462,7 @@ class MainWindow(QMainWindow):
         panel_layout.addWidget(title)
 
         subtitle = QLabel(
-            "V2.9 keeps the proven PDF engines unchanged and adds open-source licensing, About information, and release compliance packaging."
+            "Click text to edit it, or choose Insert Image (Ctrl+I) to place a picture on this page."
         )
         subtitle.setWordWrap(True)
         subtitle.setStyleSheet("color: #4b5563;")
@@ -1580,6 +1587,7 @@ class MainWindow(QMainWindow):
     def _update_actions(self):
         opened = self.engine.is_open
         self.act_save.setEnabled(opened)
+        self.act_image.setEnabled(opened)
         self.act_find_replace.setEnabled(opened)
         self.act_prev.setEnabled(opened and self.current_page > 0)
         self.act_next.setEnabled(opened and self.current_page < max(0, self.engine.page_count - 1))
@@ -1669,6 +1677,42 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.critical(self, "Open PDF failed", str(exc))
         self._update_actions()
+
+    def insert_image(self):
+        if not self.engine.is_open:
+            return
+        if self.selected_span and self.new_text.toPlainText() != self.original_text.toPlainText():
+            QMessageBox.information(self, "Pending text edit",
+                                    "Apply your text edit or clear the selection before inserting an image.")
+            return
+        filename, _ = QFileDialog.getOpenFileName(self, "Insert Image", "", FILTER)
+        if not filename:
+            return
+        try:
+            doc = self.engine.doc
+            if doc.get_sigflags() > 0 and QMessageBox.warning(
+                    self, "Signature fields detected",
+                    "Editing a signed PDF may invalidate its signatures. "
+                    "An image is not a digital signature. Continue with a copy?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                return
+            dialog = InsertImageDialog(self.engine, self.current_page, filename, self)
+            try:
+                if dialog.exec() != QDialog.DialogCode.Accepted:
+                    return
+                operation = dialog.operation()
+                self.engine.commit_image(operation)
+            finally:
+                dialog.deleteLater()
+            self.clear_selection(silent=True)
+            self.render_committed()
+            x0, y0, x1, y1 = operation.bbox
+            self.scroll.ensureVisible(round((x0+x1)*self.zoom/2), round((y0+y1)*self.zoom/2),
+                                      round((x1-x0)*self.zoom/2)+20, round((y1-y0)*self.zoom/2)+20)
+            self.statusBar().showMessage("Image inserted. Ctrl+Z to undo, Save As to keep a copy.", 7000)
+        except Exception as exc:
+            QMessageBox.critical(self, "Insert Image failed", str(exc))
 
     def save_as(self):
         if not self.engine.is_open:

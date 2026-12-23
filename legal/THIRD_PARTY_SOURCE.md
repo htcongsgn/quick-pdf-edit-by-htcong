@@ -1,8 +1,8 @@
-# Third-party source availability — V2.9
+# Third-party source availability — V2.10
 
-Quick PDF Edit by HTCONG V2.9 is intended to be distributed as an AGPL-3.0-only open-source application.
+Quick PDF Edit by HTCONG V2.10 is intended to be distributed as an AGPL-3.0-only open-source application.
 
-Keep the following exact source references with the V2.9 release. For strongest long-term compliance, mirror the relevant source archives as release assets or in durable storage you control.
+Keep the following exact source references with the V2.10 release. For strongest long-term compliance, mirror the relevant source archives as release assets or in durable storage you control.
 
 ## PyMuPDF / MuPDF
 - Binary dependency pinned by this project: `PyMuPDF==1.28.2`
@@ -32,3 +32,9 @@ https://www.python.org/downloads/source/
 
 ## Practical release rule
 Do not delete the source/tag for a binary release while that binary remains distributed. Keep the exact app source, build scripts, pinned dependency versions, notices, and source references together with the release.
+
+## Embedded Windows build
+
+- CPython 3.12.10 source and Windows embedded runtime are available at https://www.python.org/ftp/python/3.12.10/
+- NSIS 3.11 source is available at https://sourceforge.net/projects/nsis/files/NSIS%203/3.11/
+- See tools/build_embedded.py for Windows wheel names and SHA-256 values.

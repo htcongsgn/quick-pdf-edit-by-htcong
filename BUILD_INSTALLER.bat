@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title Build Quick PDF Edit by HTCONG V2.9 - Open Source NSIS Release
+title Build Quick PDF Edit by HTCONG V2.10 - Open Source NSIS Release
 
 echo ============================================================
-echo  Quick PDF Edit by HTCONG V2.9 - OPEN SOURCE RELEASE BUILDER
+echo  Quick PDF Edit by HTCONG V2.10 - OPEN SOURCE RELEASE BUILDER
 echo ============================================================
 echo.
 
@@ -21,11 +21,11 @@ if not errorlevel 1 (
   exit /b 10
 )
 
-set "BUILDROOT=%LOCALAPPDATA%\HTCONG\QPE29Build"
+set "BUILDROOT=%LOCALAPPDATA%\HTCONG\QPE210Build"
 set "VENV=%BUILDROOT%\venv"
-set "PYIWORK=%TEMP%\QPE29_pyi_work"
-set "PYISPEC=%TEMP%\QPE29_pyi_spec"
-set "PYINSTALLER_CONFIG_DIR=%TEMP%\QPE29_pyi_config"
+set "PYIWORK=%TEMP%\QPE210_pyi_work"
+set "PYISPEC=%TEMP%\QPE210_pyi_spec"
+set "PYINSTALLER_CONFIG_DIR=%TEMP%\QPE210_pyi_config"
 if not exist "%BUILDROOT%" mkdir "%BUILDROOT%" >nul 2>nul
 
 where py >nul 2>nul
@@ -90,6 +90,10 @@ if errorlevel 1 goto :build_error
 
 if not exist "%CD%\dist\Quick PDF Edit by HTCONG\Quick PDF Edit by HTCONG.exe" goto :build_error
 
+copy /Y "%CD%\LICENSE.txt" "%CD%\dist\Quick PDF Edit by HTCONG\LICENSE.txt" >nul
+copy /Y "%CD%\SOURCE_CODE_URL.txt" "%CD%\dist\Quick PDF Edit by HTCONG\SOURCE_CODE_URL.txt" >nul
+xcopy /E /I /Y "%CD%\legal" "%CD%\dist\Quick PDF Edit by HTCONG\legal" >nul
+if errorlevel 1 goto :build_error
 echo [5/7] Locating NSIS...
 call :find_nsis
 if not defined MAKENSIS (
@@ -111,24 +115,24 @@ echo       Found: %MAKENSIS%
 
 echo [6/7] Building single NSIS Setup EXE...
 if not exist "%CD%\installer_output" mkdir "%CD%\installer_output" >nul 2>nul
-if exist "%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9.exe" del /q "%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9.exe"
-"%MAKENSIS%" /V2 "%CD%\installer\QuickPDFEdit_V2.9.nsi"
+if exist "%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10.exe" del /q "%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10.exe"
+"%MAKENSIS%" /V2 "%CD%\installer\QuickPDFEdit_V2.10.nsi"
 if errorlevel 1 goto :build_error
-if not exist "%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9.exe" goto :build_error
+if not exist "%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10.exe" goto :build_error
 
 echo [7/7] Generating SHA-256 checksum...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9.exe'; $h=(Get-FileHash -Algorithm SHA256 $f).Hash; ('SHA256  '+$h+'  '+[IO.Path]::GetFileName($f)) | Set-Content -Encoding ASCII '%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9_SHA256.txt'"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10.exe'; $h=(Get-FileHash -Algorithm SHA256 $f).Hash; ('SHA256  '+$h+'  '+[IO.Path]::GetFileName($f)) | Set-Content -Encoding ASCII '%CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10_SHA256.txt'"
 
 echo.
 echo ============================================================
-echo  BUILD SUCCESSFUL - V2.9 OPEN SOURCE RELEASE
+echo  BUILD SUCCESSFUL - V2.10 OPEN SOURCE RELEASE
  echo ============================================================
 echo Installer:
-echo   %CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9.exe
+echo   %CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10.exe
 echo SHA-256:
-echo   %CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.9_SHA256.txt
+echo   %CD%\installer_output\QuickPDFEdit_by_HTCONG_Setup_v2.10_SHA256.txt
 echo.
-echo IMPORTANT: publish/tag the exact source as v2.9 together with the binary.
+echo IMPORTANT: publish/tag the exact source as v2.10 together with the binary.
 start "" "%CD%\installer_output"
 pause
 exit /b 0
